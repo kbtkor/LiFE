@@ -359,5 +359,87 @@ body{padding-bottom:80px;min-height:calc(100vh + 2px);}
   window.addEventListener("resize", () => requestAnimationFrame(fitHomeText));
   window.addEventListener("orientationchange", () => setTimeout(fitHomeText, 300));
   setTimeout(fitHomeText, 300);
+  // ===== ① Active:日タイプ(活動日・通常日・休養日) =====
+  const DAY_TYPES = ["活動日", "通常日", "休養日"];
+  const dayBox = document.createElement("div");
+  dayBox.style.cssText = "display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;";
+  DAY_TYPES.forEach((t) => {
+    const lab = document.createElement("label");
+    lab.className = "check-pill";
+    lab.innerHTML = '<input type="radio" name="dayType" value="' + t + '" /> ' + t;
+    dayBox.appendChild(lab);
+  });
+  const activeGrid = els.activeKcal.closest(".grid-2");
+  activeGrid.parentNode.insertBefore(dayBox, activeGrid);
+
+  function getDayType() {
+    const r = dayBox.querySelector("input:checked");
+    return r ? r.value : "通常日";
+  }
+  function setDayType(v) {
+    const val = DAY_TYPES.indexOf(v) >= 0 ? v : "通常日";
+    dayBox.querySelectorAll("input").forEach((i) => {
+      i.checked = i.value === val;
+      i.parentElement.classList.toggle("on", i.checked);
+    });
+  }
+  setDayType("通常日");
+  dayBox.addEventListener("change", () => {
+    setDayType(getDayType());
+    if (!isTextManuallyEdited) updatePreviewText();
+  });
+
+  // Activeの「記録なし」にチェックのときは、休養日として扱う
+  const aNoBox = document.getElementById("aNoRecord");
+  const effectiveDayType = () => (aNoBox && aNoBox.checked ? "休養日" : getDayType());
+
+  // 保存データに日タイプを含める
+  const _collect2 = collectCurrentDayState;
+  collectCurrentDayState = function () {
+    const s = _collect2();
+    s.active.dayType = effectiveDayType();
+    return s;
+  };
+
+  // Textの見出しに日タイプを付ける
+  const _build2 = buildFormattedText;
+  buildFormattedText = function (dateStr, state) {
+    const dt = (state.active && state.active.dayType) || "通常日";
+    return _build2(dateStr, state)
+      .split("\n")
+      .map((l) => (l.indexOf("■ Active") === 0 ? l + "---" + dt : l))
+      .join("\n");
+  };
+
+  // 日付を開いたときに、保存した日タイプを復元
+  const _load2 = loadDateIntoForm;
+  loadDateIntoForm = function (dateStr, applyUrl) {
+    _load2(dateStr, applyUrl === undefined ? false : applyUrl);
+    const day = loadAllLogs()[dateStr] || {};
+    setDayType(day.active && day.active.dayType);
+    if (!day.customText) updatePreviewText();
+  };
+  updatePreviewText();
+
+  // ===== ② ログ:日付の文字色と、見出し「日付」の位置 =====
+  function colorLogDates() {
+    const logs = loadAllLogs();
+    const COLORS = { "活動日": "#38bdf8", "休養日": "#facc15" };
+    els.fullLogTable.querySelectorAll("tbody tr").forEach((tr) => {
+      const td = tr.firstElementChild;
+      if (!td) return;
+      const d = td.textContent.trim();
+      const t = logs[d] && logs[d].active && logs[d].active.dayType;
+      td.style.color = COLORS[t] || "";
+    });
+    const th = els.fullLogTable.querySelector("thead th");
+    if (th) th.style.paddingLeft = "calc(8px + 3em)";
+  }
+  const _renderData2 = renderDataPage;
+  renderDataPage = function () {
+    _renderData2();
+    colorLogDates();
+  };
+
 
 })();
