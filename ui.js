@@ -441,5 +441,23 @@ body{padding-bottom:80px;min-height:calc(100vh + 2px);}
     colorLogDates();
   };
 
+  // ===== ③ 配色をCode_PFC(ダーク)に合わせる =====
+  const st3 = document.createElement("style");
+  st3.textContent = `
+:root{
+  --bg:#121614;
+  --card:#1b211e;
+  --subcard:#121614;
+  --text:#eef2ef;
+  --muted:#93a09a;
+  --border:#2b332f;
+  --danger:#ff7b6b;
+}
+.bottom-nav{background:var(--bg);}
+button{background:#2b332f;}
+table.log-table th{background:var(--bg);}
+.target-box{background:rgba(18,22,20,.75);}
+`;
+  document.head.appendChild(st3);
 
 })();
