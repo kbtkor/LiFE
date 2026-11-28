@@ -126,7 +126,7 @@
     const rr = calcRange(rightSeries);
 
     if (!lr && !rr) {
-      ctx.fillStyle = "#94a3b8";
+      ctx.fillStyle = "#93a09a";
       ctx.font = `14px ${FONT}`;
       ctx.textAlign = "center";
       ctx.fillText("データがありません", w / 2, h / 2);
@@ -137,7 +137,7 @@
     const rightDecimals = rightSeries.some((s) => s.int) ? 0 : 1;
 
     // 横線と縦軸の数値
-    ctx.strokeStyle = "#334155";
+    ctx.strokeStyle = "#2b332f";
     ctx.lineWidth = 1;
     ctx.font = `12px ${FONT}`;
     for (let i = 0; i <= 4; i++) {
@@ -149,7 +149,7 @@
       ctx.stroke();
 
       if (lr) {
-        ctx.fillStyle = "#94a3b8";
+        ctx.fillStyle = "#93a09a";
         ctx.textAlign = "right";
         const lv = (lr.max - ((lr.max - lr.min) * i) / 4).toFixed(leftDecimals);
         ctx.fillText(lv, pad.left - 6, y + 4);
@@ -163,7 +163,7 @@
     }
 
     // 横軸の日付
-    ctx.fillStyle = "#94a3b8";
+    ctx.fillStyle = "#93a09a";
     ctx.textAlign = "center";
     ctx.font = `11px ${FONT}`;
     labels.forEach((lbl, idx) => {
