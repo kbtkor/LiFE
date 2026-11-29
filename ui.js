@@ -20,7 +20,6 @@
 .card:has(#vitalsChart) > .section-title > span::before,
 .card:has(#bodyChart) > .section-title > span::before,
 .card:has(#activeChart) > .section-title > span::before{
- .title-sub{display:block;padding-left:calc(1.15em + 6px);}
   content:"";display:inline-block;width:1.15em;height:1.15em;margin-right:6px;vertical-align:-.2em;
   background-color:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat;
 }
