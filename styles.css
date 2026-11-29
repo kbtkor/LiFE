@@ -439,3 +439,4 @@ textarea::placeholder {
   order: 3;
   flex-basis: 100%;
 }
+#bodyTargetSummary{font-size:.76rem;color:var(--accent);}
