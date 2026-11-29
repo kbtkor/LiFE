@@ -159,3 +159,30 @@
   restoreChecks(first);
   if (!first.customText) updatePreviewText();
 })();
+// ===== Active:活動内容があるとき、数値・時間を必須にする =====
+(function () {
+  const nameEl = document.getElementById("actName");
+  const valEl = document.getElementById("actTimeVal");
+  if (!nameEl || !valEl) return;
+
+  document.addEventListener(
+    "click",
+    function (e) {
+      if (!e.target.closest("#addActivityBtn")) return;
+      if (nameEl.value.trim() && !valEl.value.trim()) {
+        e.stopImmediatePropagation();
+        e.preventDefault();
+        valEl.classList.add("err-border");
+      }
+    },
+    true
+  );
+
+  const clearErr = () => {
+    if (valEl.value.trim() || !nameEl.value.trim()) {
+      valEl.classList.remove("err-border");
+    }
+  };
+  valEl.addEventListener("input", clearErr);
+  nameEl.addEventListener("input", clearErr);
+})();
