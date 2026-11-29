@@ -442,3 +442,6 @@ textarea::placeholder {
 #bodyTargetSummary{font-size:.76rem;color:var(--accent);}
 #myCategory:has(option[value=""]:checked),
 #myTimeType:has(option[value=""]:checked){color:#475569;}
+#myListSelect:has(option[value=""]:checked){color:#475569;}
+.card:has(#myListSelect:has(option[value=""]:checked)) #actCategory,
+.card:has(#myListSelect:has(option[value=""]:checked)) #actTimeType{color:#475569;}
