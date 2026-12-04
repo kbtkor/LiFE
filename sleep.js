@@ -1,16 +1,61 @@
 (function () {
-  // ===== 睡眠時間:入力欄(Bodyの体温の右) =====
+  // ===== 睡眠時間:時間の小数 ⇄ 「7時間44分」 =====
+  function parseSleep(raw) {
+    let s = String(raw == null ? "" : raw).trim();
+    if (!s) return null;
+    s = s
+      .replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0))
+      .replace(/：/g, ":")
+      .replace(/．/g, ".");
+    let h = null;
+    let m = s.match(/^(\d+)\s*(?:時間|時|h|:)\s*(\d{1,2})\s*(?:分|m|min)?$/i);
+    if (m) {
+      const mm = Number(m[2]);
+      if (mm >= 60) return null;
+      h = Number(m[1]) + mm / 60;
+    } else if ((m = s.match(/^(\d+)\s*(?:時間|時|h)$/i))) {
+      h = Number(m[1]);
+    } else if ((m = s.match(/^(\d{1,2})(\d{2})$/))) {
+      const mm = Number(m[2]);
+      if (mm >= 60) return null;
+      h = Number(m[1]) + mm / 60;
+    } else if (/^\d+(?:\.\d+)?$/.test(s)) {
+      h = Number(s);
+    }
+    return h !== null && isFinite(h) && h >= 0 && h <= 24 ? h : null;
+  }
+
+  function fmtSleep(h) {
+    const total = Math.round(h * 60);
+    return Math.floor(total / 60) + "時間" + (total % 60) + "分";
+  }
+
+  // ===== 入力欄(Bodyの体温の右) =====
   const grid = els.bodyTemp.parentElement.parentElement;
   grid.style.gridTemplateColumns = "repeat(3, 1fr)";
   grid.style.alignItems = "end";
   const box = document.createElement("div");
   box.innerHTML =
-    '<label for="sleepHours">睡眠時間 (h)</label>' +
-    '<input type="number" step="0.1" id="sleepHours" inputmode="decimal" placeholder="0" />';
+    '<label for="sleepHours">睡眠時間</label>' +
+    '<input type="text" id="sleepHours" inputmode="decimal" autocomplete="off" placeholder="0" />';
   grid.appendChild(box);
   const sleepEl = document.getElementById("sleepHours");
 
+  const curHours = () => parseSleep(sleepEl.value);
+
+  function showSleep(stored) {
+    const n = parseFloat(stored);
+    sleepEl.value = isFinite(n) && n > 0 ? fmtSleep(n) : "";
+  }
+
   sleepEl.addEventListener("input", () => {
+    updateBlankWarnings();
+    if (!isTextManuallyEdited) updatePreviewText();
+  });
+  sleepEl.addEventListener("change", () => {
+    const h = curHours();
+    if (h === 0) sleepEl.value = "";
+    else if (h !== null) sleepEl.value = fmtSleep(h);
     updateBlankWarnings();
     if (!isTextManuallyEdited) updatePreviewText();
   });
@@ -20,38 +65,41 @@
   updateBlankWarnings = function () {
     _ubw();
     const bNo = document.getElementById("bNoRecord");
+    const h = curHours();
     sleepEl.classList.toggle(
       "err-border",
-      !((bNo && bNo.checked) || hasPositiveValue(sleepEl.value))
+      !((bNo && bNo.checked) || (h !== null && h > 0))
     );
   };
 
-  // ===== 保存データに睡眠時間を含める =====
+  // ===== 保存データ(時間の小数で保存) =====
   const _collect = collectCurrentDayState;
   collectCurrentDayState = function () {
     const s = _collect();
-    s.body.sleep = sleepEl.value.trim();
+    const h = curHours();
+    s.body.sleep = h === null || h === 0 ? "" : String(Math.round(h * 10000) / 10000);
     return s;
   };
 
   // ===== Text:Bodyの「基礎代謝」の行に睡眠を付ける =====
   const _build = buildFormattedText;
   buildFormattedText = function (dateStr, state) {
-    const sleep = (state.body && state.body.sleep) || "0";
+    const n = parseFloat(state.body && state.body.sleep);
+    const t = isFinite(n) && n > 0 ? fmtSleep(n) : "0時間";
     return _build(dateStr, state)
       .split("\n")
-      .map((l) => (l.indexOf("  基礎代謝:") === 0 ? l + " / 睡眠:" + sleep + "時間" : l))
+      .map((l) => (l.indexOf("  基礎代謝:") === 0 ? l + " / 睡眠:" + t : l))
       .join("\n");
   };
 
-  // ===== URLの sleep= を取り込む(小数第一位に丸める) =====
+  // ===== URLの sleep= を取り込む =====
   let urlSleep = null;
   const _applyUrl = applyUrlParams;
   applyUrlParams = function () {
     const raw = new URLSearchParams(window.location.search).get("sleep");
     if (raw !== null) {
-      const m = String(raw).replace(/[,\s]/g, "").match(/\d+(?:\.\d+)?/);
-      urlSleep = m ? String(Math.round(Number(m[0]) * 10) / 10) : null;
+      const n = parseSleep(String(raw).replace(/,/g, "."));
+      urlSleep = n === null ? null : String(Math.round(n * 10000) / 10000);
     }
     return _applyUrl();
   };
@@ -63,13 +111,13 @@
     _load(dateStr, applyUrl);
     const day = loadAllLogs()[dateStr] || {};
     const saved = (day.body && day.body.sleep) || "";
-    sleepEl.value = urlSleep !== null ? urlSleep : saved;
+    showSleep(urlSleep !== null ? urlSleep : saved);
     updateBlankWarnings();
     if (!day.customText || urlSleep !== null) updatePreviewText();
   };
 
   const first = loadAllLogs()[currentDateStr] || {};
-  sleepEl.value = (first.body && first.body.sleep) || "";
+  showSleep((first.body && first.body.sleep) || "");
   updateBlankWarnings();
   if (!first.customText) updatePreviewText();
 
@@ -132,8 +180,9 @@
       }
       const d = firstTd.textContent.trim();
       const s = logs[d] && logs[d].body && logs[d].body.sleep;
+      const n = parseFloat(s);
       const td = document.createElement("td");
-      td.textContent = s ? s : "-";
+      td.textContent = isFinite(n) && n > 0 ? fmtSleep(n) : "-";
       tr.appendChild(td);
     });
   }
