@@ -446,5 +446,7 @@ textarea::placeholder {
 .card:has(#myListSelect option[value=""]:checked) #actCategory,
 .card:has(#myListSelect option[value=""]:checked) #actTimeType{color:#475569 !important;}
 input.err-border{background:rgba(239,68,68,.25) !important;}
+table.log-table th:first-child,
+table.log-table td:first-child{z-index:5;}
 
 
