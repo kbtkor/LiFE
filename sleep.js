@@ -169,7 +169,9 @@
     if (hr) {
       const th = document.createElement("th");
       th.textContent = "睡眠";
+      th.style.paddingRight = "calc(8px + 2em)";
       hr.appendChild(th);
+
     }
     table.querySelectorAll("tbody tr").forEach((tr) => {
       const firstTd = tr.firstElementChild;
