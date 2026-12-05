@@ -1,5 +1,5 @@
 const CACHE = 'code-life-v2';
-const FILES = ['./', './index.html', './styles.css', './app.js', './import.js', './swipe.js', './tweaks.js', './logfix.js', './memo.js', './ui.js', './steps.js', './sleep.js'];
+const FILES = ['./', './index.html', './styles.css', './app.js', './import.js', './swipe.js', './tweaks.js', './logfix.js', './memo.js', './ui.js', './steps.js', './sleep.js', './topics.js'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
