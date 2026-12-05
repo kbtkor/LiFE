@@ -12,7 +12,7 @@
     const f = toN(els.fGrams.value);
     const c = toN(els.cGrams.value);
     if (p === null && f === null && c === null) return "";
-    return String(Math.round((p || 0) * 4 + (f || 0) * 9 + (c || 0) * 4));
+    return String(Math.round(((p || 0) * 4 + (f || 0) * 9 + (c || 0) * 4) * 10) / 10);
   }
 
   function syncKcal() {
