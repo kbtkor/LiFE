@@ -571,7 +571,7 @@ function buildFormattedText(dateStr, state) {
     "",
     "■ Body(体組成)",
     `  胴囲:${b.waist || "0"}cm / 体重:${b.weight || "0"}kg`,
-    `  体脂肪率:${b.bfp || "0"}% / BMI:${b.bmi || "0"} / 内臓脂肪:${b.visceralFat || "0"}`,
+    `  体脂肪率:${b.bfp || "0"}% / BMI:${b.bmi || "0"} / 内臓脂肪レベル:${b.visceralFat || "0"}`,
     `  基礎代謝:${b.bmr || "0"}kcal / 体温:${b.bodyTemp || "0"}℃`,
     "",
     "■ Intake(摂取)",
@@ -1066,7 +1066,7 @@ function renderDataPage() {
         <th>胴囲</th>
         <th>体脂肪</th>
         <th>BMI</th>
-        <th>内臓脂肪</th>
+        <th>内臓脂肪レベル</th>
         <th>基礎代謝</th>
         <th>体温</th>
         <th>PFC</th>
