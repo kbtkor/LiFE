@@ -41,7 +41,7 @@
       <div class="card">
         <div class="section-title"><span class="mi mi-bookmark">メモの登録</span></div>
         <div style="margin-bottom:8px;">
-          <label for="memoName">メモ名</label>
+          <label for="memoName">タイトル</label>
           <input type="text" id="memoName" placeholder="例: 健康とBigMac" />
         </div>
         <div style="margin-bottom:8px;">
@@ -60,7 +60,7 @@
       <div class="card">
         <div class="section-title"><span class="mi mi-note">メモの編集</span></div>
         <div style="margin-bottom:8px;">
-          <label for="memoEditName">メモ名</label>
+          <label for="memoEditName">タイトル</label>
           <input type="text" id="memoEditName" />
         </div>
         <div style="margin-bottom:8px;">
