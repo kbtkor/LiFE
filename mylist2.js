@@ -4,9 +4,8 @@
   st.textContent = `
 .my-count{flex:0 0 auto;min-width:26px;height:26px;padding:0 6px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--border);border-radius:6px;background:var(--subcard);color:var(--accent);font-size:.8rem;font-weight:700;}
 #myListItems .activity-item .my-name{min-height:26px;display:flex;align-items:center;}
-.my-edit-row{display:flex;justify-content:flex-end;margin-top:6px;}
-#myListItems:not(.reorder) .ml-arrow{display:none;}
-#myListItems.reorder .ml-del{display:none;}
+.my-edit-row{display:flex;justify-content:flex-end;gap:8px;margin-top:6px;}
+#myListItems:not(.reorder) .item-actions{display:none;}
 `;
   document.head.appendChild(st);
 
@@ -51,22 +50,24 @@
       card.insertBefore(box, info);
 
       // ボタンの振り分け
-      [...actions.children].forEach((b) => {
-        const t = b.textContent.trim();
-        if (t === "↑" || t === "↓") {
-          b.classList.add("ml-arrow");
-        } else if (t === "削除") {
-          b.classList.add("ml-del");
-        } else if (t === "編集") {
-          const det = info.querySelector(".my-detail");
-          if (det) {
-            const row = document.createElement("div");
-            row.className = "my-edit-row";
-            row.appendChild(b);
-            det.appendChild(row);
-          }
-        }
+      const btns = [...actions.children];
+      const text = (b) => b.textContent.trim();
+      const del = btns.find((b) => text(b) === "削除");
+      const edit = btns.find((b) => text(b) === "編集");
+      btns.forEach((b) => {
+        if (text(b) === "↑" || text(b) === "↓") b.classList.add("ml-arrow");
       });
+      if (del) del.classList.add("ml-del");
+
+      // 削除と編集は、開いた枠の右下に並べる(左が削除、右が編集)
+      const det = info.querySelector(".my-detail");
+      if (det && (del || edit)) {
+        const row = document.createElement("div");
+        row.className = "my-edit-row";
+        if (del) row.appendChild(del);
+        if (edit) row.appendChild(edit);
+        det.appendChild(row);
+      }
     });
   }
 
@@ -86,6 +87,23 @@
     restructure();
   };
   restructure();
+
+  // ===== 削除の確認 =====
+  els.myListItems.addEventListener(
+    "click",
+    (e) => {
+      const b = e.target.closest(".ml-del");
+      if (!b) return;
+      const card = b.closest(".activity-item");
+      const nameEl = card && card.querySelector(".my-name");
+      const name = nameEl ? nameEl.textContent : "";
+      if (!confirm("「" + name + "」をMyリストから削除しますか?\n(過去の記録は消えません)")) {
+        e.stopPropagation();
+        e.preventDefault();
+      }
+    },
+    true
+  );
 
   // Myリストページを開いたとき、日数を数え直す
   const _switchPage = switchPage;
