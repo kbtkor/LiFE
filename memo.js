@@ -48,7 +48,7 @@
           <label for="memoBody">内容</label>
           <textarea id="memoBody" rows="5" placeholder="内容を入力"></textarea>
         </div>
-        <button type="button" id="memoAddBtn" class="accent-btn full-btn">メモ登録</button>
+        <button type="button" id="memoAddBtn" class="accent-btn full-btn">メモリストに登録</button>
         <div id="memoMsg" class="muted-note"></div>
       </div>
       <div class="card">
