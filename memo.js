@@ -39,7 +39,7 @@
   page.innerHTML = `
     <div id="memoMain">
       <div class="card">
-        <div class="section-title"><span class="mi mi-bookmark">メモの登録</span></div>
+        <div class="section-title"><span class="mi mi-bookmark">メモ登録</span></div>
         <div style="margin-bottom:8px;">
           <label for="memoName">タイトル</label>
           <input type="text" id="memoName" placeholder="例: 健康とBigMac" />
@@ -48,7 +48,7 @@
           <label for="memoBody">内容</label>
           <textarea id="memoBody" rows="5" placeholder="内容を入力"></textarea>
         </div>
-        <button type="button" id="memoAddBtn" class="accent-btn full-btn">メモを登録</button>
+        <button type="button" id="memoAddBtn" class="accent-btn full-btn">メモ登録</button>
         <div id="memoMsg" class="muted-note"></div>
       </div>
       <div class="card">
@@ -58,7 +58,7 @@
     </div>
     <div id="memoEdit" class="hidden">
       <div class="card">
-        <div class="section-title"><span class="mi mi-note">メモの編集</span></div>
+        <div class="section-title"><span class="mi mi-note">メモ編集</span></div>
         <div style="margin-bottom:8px;">
           <label for="memoEditName">タイトル</label>
           <input type="text" id="memoEditName" />
