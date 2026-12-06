@@ -1,4 +1,12 @@
 (function () {
+  const NONE = "計測なし";
+
+  // 「計測なし」の入力判定(「なし」でも可)
+  function isNoneText(raw) {
+    const s = String(raw == null ? "" : raw).replace(/\s+/g, "");
+    return s === "計測なし" || s === "計測無し" || s === "なし" || s === "無し";
+  }
+
   // ===== 睡眠時間:時間の小数 ⇄ 「7時間44分」 =====
   function parseSleep(raw) {
     let s = String(raw == null ? "" : raw).trim();
@@ -44,6 +52,10 @@
   const curHours = () => parseSleep(sleepEl.value);
 
   function showSleep(stored) {
+    if (stored === NONE) {
+      sleepEl.value = NONE;
+      return;
+    }
     const n = parseFloat(stored);
     sleepEl.value = isFinite(n) && n > 0 ? fmtSleep(n) : "";
   }
@@ -53,53 +65,62 @@
     if (!isTextManuallyEdited) updatePreviewText();
   });
   sleepEl.addEventListener("change", () => {
-    const h = curHours();
-    if (h === 0) sleepEl.value = "";
-    else if (h !== null) sleepEl.value = fmtSleep(h);
+    if (isNoneText(sleepEl.value)) {
+      sleepEl.value = NONE;
+    } else {
+      const h = curHours();
+      if (h === 0) sleepEl.value = "";
+      else if (h !== null) sleepEl.value = fmtSleep(h);
+    }
     updateBlankWarnings();
     if (!isTextManuallyEdited) updatePreviewText();
   });
 
-  // ===== 赤枠:Bodyの他の欄と同じ(記録なし中は警告なし) =====
+  // ===== 赤枠:Bodyの他の欄と同じ(記録なし中・計測なしは警告なし) =====
   const _ubw = updateBlankWarnings;
   updateBlankWarnings = function () {
     _ubw();
     const bNo = document.getElementById("bNoRecord");
     const h = curHours();
-    sleepEl.classList.toggle(
-      "err-border",
-      !((bNo && bNo.checked) || (h !== null && h > 0))
-    );
+    const ok = (bNo && bNo.checked) || isNoneText(sleepEl.value) || (h !== null && h > 0);
+    sleepEl.classList.toggle("err-border", !ok);
   };
 
-  // ===== 保存データ(時間の小数で保存) =====
+  // ===== 保存データ(時間の小数、または「計測なし」) =====
   const _collect = collectCurrentDayState;
   collectCurrentDayState = function () {
     const s = _collect();
     const h = curHours();
-    s.body.sleep = h === null || h === 0 ? "" : String(Math.round(h * 10000) / 10000);
+    if (isNoneText(sleepEl.value)) s.body.sleep = NONE;
+    else s.body.sleep = h === null || h === 0 ? "" : String(Math.round(h * 10000) / 10000);
     return s;
   };
 
   // ===== Text:Bodyの「基礎代謝」の行に睡眠を付ける =====
   const _build = buildFormattedText;
   buildFormattedText = function (dateStr, state) {
-    const n = parseFloat(state.body && state.body.sleep);
-    const t = isFinite(n) && n > 0 ? fmtSleep(n) : "0時間";
+    const raw = state.body && state.body.sleep;
+    const n = parseFloat(raw);
+    const t = raw === NONE ? NONE : isFinite(n) && n > 0 ? fmtSleep(n) : "0時間";
     return _build(dateStr, state)
       .split("\n")
       .map((l) => (l.indexOf("  基礎代謝:") === 0 ? l + " / 睡眠:" + t : l))
       .join("\n");
   };
 
-  // ===== URLの sleep= を取り込む =====
+  // ===== URLの sleep= を取り込む(0や空は「計測なし」) =====
   let urlSleep = null;
   const _applyUrl = applyUrlParams;
   applyUrlParams = function () {
     const raw = new URLSearchParams(window.location.search).get("sleep");
     if (raw !== null) {
-      const n = parseSleep(String(raw).replace(/,/g, "."));
-      urlSleep = n === null ? null : String(Math.round(n * 10000) / 10000);
+      const t = String(raw).replace(/,/g, ".").trim();
+      if (t === "") {
+        urlSleep = NONE;
+      } else {
+        const n = parseSleep(t);
+        urlSleep = n === null ? null : n === 0 ? NONE : String(Math.round(n * 10000) / 10000);
+      }
     }
     return _applyUrl();
   };
@@ -171,7 +192,6 @@
       th.textContent = "睡眠";
       th.style.paddingRight = "calc(8px + 2em)";
       hr.appendChild(th);
-
     }
     table.querySelectorAll("tbody tr").forEach((tr) => {
       const firstTd = tr.firstElementChild;
@@ -184,7 +204,7 @@
       const s = logs[d] && logs[d].body && logs[d].body.sleep;
       const n = parseFloat(s);
       const td = document.createElement("td");
-      td.textContent = isFinite(n) && n > 0 ? fmtSleep(n) : "-";
+      td.textContent = s === NONE ? NONE : isFinite(n) && n > 0 ? fmtSleep(n) : "-";
       tr.appendChild(td);
     });
   }
