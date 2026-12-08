@@ -33,6 +33,12 @@
     return h !== null && isFinite(h) && h >= 0 && h <= 24 ? h : null;
   }
 
+  // 0より大きい睡眠時間(時間の小数)。なければ null
+  function realHours(x) {
+    const n = parseSleep(x);
+    return n !== null && n > 0 ? n : null;
+  }
+
   function fmtSleep(h) {
     const total = Math.round(h * 60);
     return Math.floor(total / 60) + "時間" + (total % 60) + "分";
@@ -126,13 +132,22 @@
   };
 
   // ===== 日付を開いたとき:保存済みの睡眠時間を復元 =====
+  // 取り込みで0や空が届いても、すでに入っている睡眠時間は残す
   const _load = loadDateIntoForm;
   loadDateIntoForm = function (dateStr, applyUrl) {
     urlSleep = null;
+    const sameDay = dateStr === currentDateStr;
+    const before = sleepEl.value;
     _load(dateStr, applyUrl);
     const day = loadAllLogs()[dateStr] || {};
     const saved = (day.body && day.body.sleep) || "";
-    showSleep(urlSleep !== null ? urlSleep : saved);
+    let val = urlSleep !== null ? urlSleep : saved;
+    if (urlSleep === NONE) {
+      let keep = sameDay ? realHours(before) : null;
+      if (keep === null) keep = realHours(saved);
+      if (keep !== null) val = String(Math.round(keep * 10000) / 10000);
+    }
+    showSleep(val);
     updateBlankWarnings();
     if (!day.customText || urlSleep !== null) updatePreviewText();
   };
