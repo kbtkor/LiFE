@@ -111,16 +111,4 @@
     _switchPage(name);
     if (name === "mylist") updateCounts();
   };
-
-  // ===== 「並び変え」ボタン(見出しの右端) =====
-  const title = els.myListItems.closest(".card").querySelector(".section-title");
-  const rbtn = document.createElement("button");
-  rbtn.type = "button";
-  rbtn.className = "mini-btn";
-  rbtn.textContent = "並び変え";
-  rbtn.addEventListener("click", () => {
-    const on = els.myListItems.classList.toggle("reorder");
-    rbtn.textContent = on ? "完了" : "並び変え";
-  });
-  title.appendChild(rbtn);
 })();
