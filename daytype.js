@@ -74,8 +74,7 @@
   const day = loadAllLogs()[currentDateStr] || {};
   const saved = day.active && day.active.dayType;
   const t0 = VALID.indexOf(draft) >= 0 ? draft : saved;
-  if (VALID.indexOf(t0) >= 0) {
-    setRadio(t0);
-    if (VALID.indexOf(draft) >= 0 || !day.customText) updatePreviewText();
-  }
+    if (VALID.indexOf(t0) >= 0) setRadio(t0);
+  updatePreviewText();
+
 })();
