@@ -132,6 +132,6 @@
     state[k] = stateFor(currentDateStr, k);
   });
   SLOTS.forEach(paint);
-  const first = loadAllLogs()[currentDateStr] || {};
-  if (!first.customText) updatePreviewText();
+    updatePreviewText();
+
 })();
