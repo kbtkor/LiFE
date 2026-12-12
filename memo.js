@@ -13,7 +13,10 @@
   function store(list) {
     localStorage.setItem(KEY, JSON.stringify(list));
   }
-  window.loadMemos = load;
+    window.loadMemos = load;
+  window.saveMemos = store;
+  window.renderMemoList = render;
+
   const uid = () => "m" + Date.now() + Math.random().toString(36).slice(2, 6);
 
   // ---- スタイル ----
@@ -155,13 +158,8 @@
           setTimeout(() => { cp.textContent = "コピー"; }, 1200);
         });
       });
-      const up = mkBtn("↑", "edit-btn", () => move(i, -1));
-      up.disabled = i === 0;
-      up.style.opacity = i === 0 ? "0.35" : "1";
-      const dn = mkBtn("↓", "edit-btn", () => move(i, 1));
-      dn.disabled = i === list.length - 1;
-      dn.style.opacity = i === list.length - 1 ? "0.35" : "1";
-      acts.append(cp, up, dn);
+            acts.append(cp);
+
       row.append(nameBtn, acts);
       box.appendChild(row);
     });
