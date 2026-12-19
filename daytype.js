@@ -331,23 +331,20 @@
     run();
   }
 
-  // 日タイプのボタンの下に「同期」リンクを置く
+    // 日タイプのボタン行の右端に「同期」リンクを置く
   let btn = null;
   const radios = document.querySelectorAll('input[name="dayType"]');
   const host =
     radios.length && radios[0].parentElement
       ? radios[0].parentElement.parentElement
       : null;
-  if (host && host.parentNode) {
-    const line = document.createElement("div");
-    line.style.cssText = "text-align:right;margin-top:2px";
+  if (host) {
     btn = document.createElement("button");
     btn.type = "button";
     btn.style.cssText =
-      "background:none;border:0;padding:4px 0;font-size:12px;opacity:.7;text-decoration:underline;color:inherit;font-family:inherit";
+      "margin-left:auto;align-self:center;background:none;border:0;padding:4px 0;font-size:12px;opacity:.7;text-decoration:underline;color:inherit;font-family:inherit";
     btn.addEventListener("click", setup);
-    line.appendChild(btn);
-    host.parentNode.insertBefore(line, host.nextSibling);
+    host.appendChild(btn);
     show(token() ? "同期: 通信中…" : "同期: 未設定");
   }
 
