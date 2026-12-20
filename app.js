@@ -659,7 +659,7 @@ function loadDateIntoForm(dateStr, applyUrl = false) {
     urlUpdatedCount = applyUrlParams();
   }
 
-  const effTargets = getEffectiveTargetsForDate(currentDateStr);
+    const effTargets = getBaseTargetsForDate(currentDateStr);
   els.targetWaist.value = effTargets.waist ?? "";
   els.targetWeight.value = effTargets.weight ?? "";
   els.targetP.value = effTargets.p ?? "";
