@@ -185,6 +185,10 @@ function saveTargetHistory(list) {
 }
 
 function getEffectiveTargetsForDate(dateStr) {
+  return getBaseTargetsForDate(dateStr);
+}
+
+function getBaseTargetsForDate(dateStr) {
   const history = loadTargetHistory();
   let matched = {
     effectiveDate: "1900-01-01",
@@ -205,8 +209,11 @@ function getEffectiveTargetsForDate(dateStr) {
 
 function commitTargetChangeForCurrentDate() {
   const history = loadTargetHistory();
-  const base = getEffectiveTargetsForDate(currentDateStr);
+  const base = getBaseTargetsForDate(currentDateStr);
+  const existingIdx = history.findIndex((h) => h.effectiveDate === currentDateStr);
+  const prev = existingIdx >= 0 ? history[existingIdx] : null;
   const updatedEntry = {
+    ...(prev || {}),
     effectiveDate: currentDateStr,
     waist: els.targetWaist.value.trim() || base.waist || "",
     weight: els.targetWeight.value.trim() || base.weight || "",
@@ -215,8 +222,11 @@ function commitTargetChangeForCurrentDate() {
     c: els.targetC.value.trim() || base.c || "",
     kcal: els.targetKcal.value.trim() || base.kcal || ""
   };
+  const changed = ["p", "f", "c", "kcal"].some(
+    (k) => String(updatedEntry[k] || "") !== String(base[k] || "")
+  );
+  updatedEntry.t = changed ? Date.now() : (prev && prev.t) || 0;
 
-  const existingIdx = history.findIndex((h) => h.effectiveDate === currentDateStr);
   if (existingIdx >= 0) {
     history[existingIdx] = updatedEntry;
   } else {
