@@ -231,7 +231,21 @@
     _load(dateStr, applyUrl);
     renderPills();
   };
-
+  // ===== JSONバックアップ用:外から一覧を読み書きできるようにする =====
+  window.getSuppPresets = function () {
+    return presets.slice();
+  };
+  window.setSuppPresets = function (list) {
+    const out = [];
+    (Array.isArray(list) ? list : []).forEach((n) => {
+      const s = String(n).trim();
+      if (s && out.indexOf(s) < 0) out.push(s);
+    });
+    presets = out;
+    writePresets(presets);
+    renderPills();
+    if (!panel.classList.contains("hidden")) renderEdit();
+  };
   // 起動時
   loadSel(currentDateStr);
   renderPills();
