@@ -246,6 +246,21 @@
     renderPills();
     if (!panel.classList.contains("hidden")) renderEdit();
   };
+    // JSON読み込み時に、バックアップ内のプリセット一覧も戻す
+  els.importFileInput.addEventListener("change", (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result || "{}"));
+        if (parsed && Array.isArray(parsed.supplementPresets)) {
+          window.setSuppPresets(parsed.supplementPresets);
+        }
+      } catch {}
+    };
+    reader.readAsText(file);
+  });
   // 起動時
   loadSel(currentDateStr);
   renderPills();
