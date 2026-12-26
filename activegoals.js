@@ -198,9 +198,9 @@
   const fmt = (v) => (v === null ? "-" : String(v));
   function refreshActive() {
     const t = effective(currentDateStr);
-    disp.textContent =
+        disp.textContent =
       "適用中の目標値(" + t.dt + "): 消費 " + fmt(t.a) + "kcal / 負荷 " + fmt(t.c) +
-      " / 歩数 " + fmt(t.s) + "歩\n色分け: 赤字 " + t.lo + "%以下 / 青字 " + t.hi + "%以上";
+      " / 歩数 " + fmt(t.s) + "歩";
     applyColorClass(els.activeKcal, ach(els.activeKcal.value, t.a, t.lo, t.hi));
     applyColorClass(els.cardioLoad, ach(els.cardioLoad.value, t.c, t.lo, t.hi));
     if (stepsEl) applyColorClass(stepsEl, ach(stepsEl.value, t.s, t.lo, t.hi));
