@@ -46,7 +46,7 @@
     } catch {}
     return "通常日";
   }
-
+  window.dayTypeFor = dayTypeFor;
   // ===== 活動日だけ、基本の目標に増量を足す =====
   getEffectiveTargetsForDate = function (dateStr) {
     const t = getBaseTargetsForDate(dateStr);
