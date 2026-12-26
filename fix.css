@@ -12,10 +12,3 @@ table.log-table td:nth-child(3) {
   left: auto;
   padding-right: calc(8px + 1em);
 }
-
-table.log-table th:nth-child(11),
-table.log-table td:nth-child(11) {
-  position: static;
-  left: auto;
-  padding-right: calc(8px + 4em);
-}
