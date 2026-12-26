@@ -1316,7 +1316,8 @@ els.exportJsonBtn.addEventListener("click", () => {
     targetHistory: loadTargetHistory(),
     myList: loadMyList(),
         memos: (window.loadMemos ? window.loadMemos() : []),
-    supplementPresets: (window.getSuppPresets ? window.getSuppPresets() : [])
+        supplementPresets: (window.getSuppPresets ? window.getSuppPresets() : []),
+    activeTargetHistory: (window.getActiveTargets ? window.getActiveTargets() : [])
   };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
   const url = URL.createObjectURL(blob);
