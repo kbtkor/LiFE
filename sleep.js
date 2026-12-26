@@ -88,7 +88,7 @@
     _ubw();
     const bNo = document.getElementById("bNoRecord");
     const h = curHours();
-    const ok = (bNo && bNo.checked) || isNoneText(sleepEl.value) || (h !== null && h > 0);
+    const ok = (bNo && bNo.checked) || (h !== null && h > 0);
     sleepEl.classList.toggle("err-border", !ok);
   };
 
