@@ -87,7 +87,7 @@
 
   const disp = document.createElement("div");
   disp.className = "intake-target-text";
-  disp.style.whiteSpace = "pre-line";
+    disp.style.color = "var(--muted)";
   const btn = document.createElement("button");
   btn.type = "button";
   btn.className = "mini-btn";
