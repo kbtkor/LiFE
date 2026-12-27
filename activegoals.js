@@ -87,7 +87,9 @@
 
   const disp = document.createElement("div");
   disp.className = "intake-target-text";
-    disp.style.color = "var(--muted)";
+    const disp2 = document.createElement("div");
+  disp2.className = "intake-target-text";
+  disp2.style.color = "var(--muted)";
   const btn = document.createElement("button");
   btn.type = "button";
   btn.className = "mini-btn";
@@ -134,7 +136,8 @@
   editor.innerHTML = html;
 
   grid.insertAdjacentElement("afterend", disp);
-  disp.insertAdjacentElement("afterend", btn);
+    disp.insertAdjacentElement("afterend", disp2);
+  disp2.insertAdjacentElement("afterend", btn);
   btn.insertAdjacentElement("afterend", editor);
 
   const ID = {
@@ -201,6 +204,7 @@
         disp.textContent =
       "適用中の目標値(" + t.dt + "): 消費 " + fmt(t.a) + "kcal / 負荷 " + fmt(t.c) +
       " / 歩数 " + fmt(t.s) + "歩";
+    disp2.textContent = "赤字 " + t.lo + "%以下 / 青字 " + t.hi + "%以上";
     applyColorClass(els.activeKcal, ach(els.activeKcal.value, t.a, t.lo, t.hi));
     applyColorClass(els.cardioLoad, ach(els.cardioLoad.value, t.c, t.lo, t.hi));
     if (stepsEl) applyColorClass(stepsEl, ach(stepsEl.value, t.s, t.lo, t.hi));
